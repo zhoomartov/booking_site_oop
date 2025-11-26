@@ -1,0 +1,45 @@
+<footer class="footer" role="contentinfo">
+    <div class="container">
+
+        <div class="footer-content">
+
+            <div class="footer-section footer-brand">
+                <h3 class="footer-title">Kyrgyzstan Hotels</h3>
+                <p class="footer-text">
+                    Лучшие отели Кыргызстана для вашего комфортного отдыха.
+                </p>
+            </div>
+
+            <nav class="footer-section footer-nav" aria-label="Навигация">
+                <h4 class="footer-subtitle">Навигация</h4>
+
+                <ul class="footer-links">
+                    <li><a href="{% url 'hotels_app:home' %}">Главная</a></li>
+                    <li><a href="{% url 'hotels_app:city_list' %}">Города</a></li>
+
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'hotels_app:profile' %}">Профиль</a></li>
+                    {% else %}
+                        <li><a href="{% url 'hotels_app:login' %}">Вход</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+
+            <div class="footer-section footer-contacts">
+                <h4 class="footer-subtitle">Контакты</h4>
+
+                <ul class="footer-contact-list">
+                    <li>📧 <a href="mailto:info@kghotels.kg">info@kghotels.kg</a></li>
+                    <li>📞 <a href="tel:+996555123456">+996 555 123 456</a></li>
+                    <li>📍 Бишкек, Кыргызстан</li>
+                </ul>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2025 Kyrgyzstan Hotels. Все права защищены.</p>
+        </div>
+
+    </div>
+</footer>

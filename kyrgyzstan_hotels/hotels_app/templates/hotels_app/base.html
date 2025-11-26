@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+
+    <!-- Mobile-friendly -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Base Title -->
+    <title>{% block title %}Kyrgyzstan Hotels — Бронирование отелей Кыргызстана{% endblock %}</title>
+
+    <!-- SEO -->
+    <meta name="description" content="Онлайн-сервис поиска и бронирования отелей по всему Кыргызстану. Удобный поиск, отзывы, фильтры, безопасная бронь.">
+    <meta name="keywords" content="отели Кыргызстан, бронирование, Иссык-Куль, Бишкек, Karakol Hotels, booking kyrgyzstan">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{% static 'hotels_app/img/favicon.png' %}">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'hotels_app/css/style.css' %}">
+
+    <!-- Critical CSS block (можно добавить стили для плавной загрузки) -->
+    <style>
+        /* Минимальный reset, чтобы контент не прыгал до загрузки CSS */
+        body { opacity: 0; transition: opacity .25s ease; }
+        body.loaded { opacity: 1; }
+    </style>
+
+    <!-- Дополнительные стили для конкретных страниц -->
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- Навигация -->
+    {% include 'hotels_app/partials/navbar.html' %}
+
+    <!-- Уведомления Django messages -->
+    {% if messages %}
+        <div class="messages-container" role="alert" aria-live="polite">
+            {% for message in messages %}
+                <div class="message message-{{ message.tags|default:'info' }}">
+                    <span>{{ message }}</span>
+                    <button
+                        class="message-close"
+                        type="button"
+                        aria-label="Закрыть уведомление"
+                        onclick="this.parentElement.remove()"
+                    >×</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Основной контент -->
+    <main id="main-content" tabindex="-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Подвал -->
+    {% include 'hotels_app/partials/footer.html' %}
+
+    <!-- Main JS -->
+    <script src="{% static 'hotels_app/js/main.js' %}"></script>
+
+    <!-- Автоматически добавляет класс loaded, исправляет быстрый «белый экран» без стилей -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            document.body.classList.add("loaded");
+        });
+    </script>
+
+    <!-- Дополнительные скрипты -->
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

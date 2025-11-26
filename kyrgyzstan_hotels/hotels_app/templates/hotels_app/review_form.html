@@ -1,0 +1,107 @@
+{% extends 'hotels_app/base.html' %}
+{% load static %}
+
+{% block title %}Оставить отзыв — Kyrgyzstan Hotels{% endblock %}
+
+{% block content %}
+<section class="section review-section">
+    <div class="container">
+
+        <div class="form-container">
+
+            <!-- HEADER -->
+            <header class="form-header">
+                <h1 class="form-title">Оставить отзыв</h1>
+                <p class="form-subtitle">
+                    Поделитесь своими впечатлениями о {{ hotel.name }}.
+                </p>
+            </header>
+
+            <!-- HOTEL PREVIEW -->
+            <article class="hotel-mini-card" aria-label="Информация об отеле">
+                <img src="{{ hotel.image.url }}"
+                     alt="Фото отеля {{ hotel.name }}"
+                     class="hotel-mini-image"
+                     loading="lazy">
+
+                <div class="hotel-mini-info">
+                    <h3 class="hotel-mini-title">{{ hotel.name }}</h3>
+                    <p class="hotel-mini-location">{{ hotel.city.name }}</p>
+                </div>
+            </article>
+
+            <!-- FORM -->
+            <form method="post" class="review-form">
+                {% csrf_token %}
+
+                <!-- RATING -->
+                <div class="form-group">
+                    <label class="field-label">{{ form.rating.label }}</label>
+
+                    <div class="star-rating-input" role="radiogroup" aria-label="Оценка отеля">
+                        {% for i in "12345"|make_list %}
+                            <input type="radio"
+                                   name="rating"
+                                   value="{{ forloop.counter }}"
+                                   id="star{{ forloop.counter }}"
+                                   {% if form.rating.value == forloop.counter %}checked{% endif %}
+                                   required>
+
+                            <label for="star{{ forloop.counter }}"
+                                   class="star-label"
+                                   aria-label="{{ forloop.counter }} звёзд">
+                                ⭐
+                            </label>
+                        {% endfor %}
+                    </div>
+
+                    {% if form.rating.errors %}
+                        <div class="error-message">
+                            {{ form.rating.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- TITLE -->
+                <div class="form-group">
+                    <label for="{{ form.title.id_for_label }}" class="field-label">
+                        {{ form.title.label }}
+                    </label>
+                    {{ form.title }}
+
+                    {% if form.title.errors %}
+                        <div class="error-message">{{ form.title.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- COMMENT -->
+                <div class="form-group">
+                    <label for="{{ form.comment.id_for_label }}" class="field-label">
+                        {{ form.comment.label }}
+                    </label>
+                    {{ form.comment }}
+
+                    {% if form.comment.errors %}
+                        <div class="error-message">{{ form.comment.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        Отправить отзыв
+                    </button>
+
+                    <a href="{% url 'hotels_app:hotel_detail' hotel.id %}"
+                       class="btn btn-outline">
+                        Отмена
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

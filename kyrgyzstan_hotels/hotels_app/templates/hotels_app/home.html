@@ -1,0 +1,156 @@
+{% extends 'hotels_app/base.html' %}
+{% load static %}
+
+{% block title %}Kyrgyzstan Hotels — бронирование отелей в Кыргызстане{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="hero" aria-label="Главная секция">
+    <div class="hero-overlay"></div>
+
+    <div class="container hero-content">
+        <h1 class="hero-title">
+            Откройте для себя Кыргызстан
+        </h1>
+
+        <p class="hero-subtitle">
+            Лучшие отели для незабываемого отдыха в горах и городах страны.
+        </p>
+
+        <a href="{% url 'hotels_app:city_list' %}"
+           class="btn btn-primary btn-large">
+           Забронировать сейчас
+        </a>
+    </div>
+</section>
+
+<!-- POPULAR CITIES -->
+<section class="section">
+    <div class="container">
+
+        <h2 class="section-title">Популярные города</h2>
+
+        {% if featured_cities %}
+        <div class="grid grid-3">
+            {% for city in featured_cities %}
+            <article class="city-card" aria-label="Город {{ city.name }}">
+
+                <div class="city-card-image">
+                    <img src="{{ city.image.url }}"
+                         alt="Изображение города {{ city.name }}"
+                         loading="lazy">
+
+                    <div class="city-card-overlay">
+                        <h3>{{ city.name }}</h3>
+                        <p>{{ city.hotels_count }} отелей</p>
+                    </div>
+                </div>
+
+                <a href="{% url 'hotels_app:city_detail' city.id %}"
+                   class="city-card-link">
+                   Посмотреть отели
+                </a>
+
+            </article>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+            <p>Пока нет популярных городов для отображения.</p>
+            <a href="{% url 'hotels_app:city_list' %}" class="btn btn-outline">
+                Смотреть все города
+            </a>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+
+<!-- TOP HOTELS -->
+<section class="section section-alt">
+    <div class="container">
+
+        <h2 class="section-title">Топ отели</h2>
+
+        {% if top_hotels %}
+        <div class="grid grid-4">
+
+            {% for hotel in top_hotels %}
+            <article class="hotel-card">
+
+                <div class="hotel-card-image">
+                    <img src="{{ hotel.image.url }}"
+                         alt="Фото отеля {{ hotel.name }}"
+                         loading="lazy">
+
+                    <div class="hotel-stars">
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= hotel.stars %}
+                                ⭐
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="hotel-card-body">
+                    <h3 class="hotel-card-title">{{ hotel.name }}</h3>
+                    <p class="hotel-card-location">📍 {{ hotel.city.name }}</p>
+
+                    <div class="hotel-card-footer">
+                        <span class="hotel-rating">
+                            {{ hotel.average_rating }}★ ({{ hotel.reviews_count }})
+                        </span>
+                        <a href="{% url 'hotels_app:hotel_detail' hotel.id %}"
+                           class="btn btn-sm">
+                           Подробнее
+                        </a>
+                    </div>
+                </div>
+
+            </article>
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+            <p>Топ отелей пока не доступен.</p>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+
+<!-- WHY CHOOSE US -->
+<section class="section features-section">
+    <div class="container">
+
+        <h2 class="section-title">Почему выбирают нас</h2>
+
+        <div class="grid grid-3">
+
+            <div class="feature-card">
+                <div class="feature-icon">✨</div>
+                <h3>Лучшие цены</h3>
+                <p>Актуальные предложения и честные цены от проверенных отелей.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>Безопасность</h3>
+                <p>Надёжная защита ваших данных и безопасное бронирование.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Быстро</h3>
+                <p>Мгновенное подтверждение брони и удобное управление заказами.</p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

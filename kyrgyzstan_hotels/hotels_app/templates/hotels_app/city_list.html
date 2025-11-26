@@ -1,0 +1,58 @@
+{% extends 'hotels_app/base.html' %}
+{% load static humanize %}
+
+{% block title %}Города Кыргызстана — Kyrgyzstan Hotels{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>Города Кыргызстана</h1>
+        <p>Выберите город, чтобы посмотреть доступные отели.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="search-box">
+            <form method="get" class="search-form">
+                <input type="text"
+                       name="search"
+                       value="{{ search_query }}"
+                       placeholder="Поиск по городам..."
+                       class="search-input">
+                <button type="submit" class="btn btn-primary">Найти</button>
+            </form>
+        </div>
+
+        <div class="grid grid-3">
+            {% for city in cities %}
+            <article class="city-card city-card-large">
+                <div class="city-card-image">
+                    <img src="{{ city.image.url }}" alt="Город {{ city.name }}" loading="lazy">
+                    <div class="city-card-overlay">
+                        <h3>{{ city.name }}</h3>
+                        <p>{{ city.country.name }}</p>
+                        {% if city.population %}
+                            <p class="city-population">
+                                Население: {{ city.population|intcomma }}
+                            </p>
+                        {% endif %}
+                        <p class="city-hotels-count">{{ city.hotels_count }} отелей</p>
+                    </div>
+                </div>
+                <div class="city-card-content">
+                    <p>{{ city.description|truncatewords:20 }}</p>
+                        <a href="{% url 'hotels_app:city_detail' city.id %}" class="btn btn-outline">
+                        Посмотреть отели
+                    </a>
+                </div>
+            </article>
+            {% empty %}
+            <div class="empty-state">
+                <p>Города не найдены.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

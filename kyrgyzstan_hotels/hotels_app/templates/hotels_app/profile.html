@@ -1,0 +1,365 @@
+{% extends 'hotels_app/base.html' %}
+{% load static humanize %}
+
+{% block title %}Личный кабинет — Kyrgyzstan Hotels{% endblock %}
+
+{% block content %}
+<section class="section profile-section">
+    <div class="container">
+
+        <!-- HEADER -->
+        <header class="profile-header">
+            <div class="profile-avatar-section">
+                {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}"
+                         alt="Аватар пользователя {{ user.username }}"
+                         class="profile-avatar-large">
+                {% else %}
+                    <div class="profile-avatar-large profile-avatar-placeholder">
+                        {{ user.username|slice:":1"|upper }}
+                    </div>
+                {% endif %}
+
+                <div>
+                    <h1 class="profile-name">
+                        {{ user.get_full_name|default:user.username }}
+                    </h1>
+                    <p class="profile-username">@{{ user.username }}</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- TABS -->
+        <div class="profile-tabs" role="tablist" aria-label="Разделы личного кабинета">
+            <button class="tab-btn active"
+                    type="button"
+                    role="tab"
+                    aria-selected="true"
+                    aria-controls="bookings-tab"
+                    onclick="showTab('bookings')">
+                Мои бронирования
+            </button>
+
+            <button class="tab-btn"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="reviews-tab"
+                    onclick="showTab('reviews')">
+                Мои отзывы
+            </button>
+
+
+            <button class="tab-btn"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="settings-tab"
+                    onclick="showTab('settings')">
+                Настройки
+            </button>
+        </div>
+
+        <!-- TAB: BOOKINGS -->
+        <section id="bookings-tab"
+                 class="tab-content active"
+                 role="tabpanel"
+                 aria-labelledby="bookings-tab-btn">
+            <h2>Мои бронирования</h2>
+
+            {% if bookings %}
+                <div class="bookings-list">
+                    {% for booking in bookings %}
+                    <article class="booking-item {% if booking.status == 'cancelled' %}booking-cancelled{% endif %}"
+                             id="booking-{{ booking.id }}">
+
+                        <header class="booking-item-header">
+                            <div>
+                                <h3>{{ booking.room.hotel.name }}</h3>
+                                <p class="booking-room-info">
+                                    {{ booking.room.get_room_type_display }} — № {{ booking.room.room_number }}
+                                </p>
+                            </div>
+                            <span class="booking-status status-{{ booking.status }}">
+                                {{ booking.get_status_display }}
+                            </span>
+                        </header>
+
+                        <div class="booking-item-details">
+                            <div class="booking-detail">
+                                <strong>Заезд:</strong>
+                                <span>{{ booking.check_in|date:"d.m.Y" }}</span>
+                            </div>
+                            <div class="booking-detail">
+                                <strong>Выезд:</strong>
+                                <span>{{ booking.check_out|date:"d.m.Y" }}</span>
+                            </div>
+                            <div class="booking-detail">
+                                <strong>Ночей:</strong>
+                                <span>{{ booking.nights_count }}</span>
+                            </div>
+                            <div class="booking-detail">
+                                <strong>Гостей:</strong>
+                                <span>{{ booking.guests_count }}</span>
+                            </div>
+                            <div class="booking-detail">
+                                <strong>Стоимость:</strong>
+                                <span>{{ booking.total_price|intcomma }} сом</span>
+                            </div>
+                        </div>
+
+                        {% if booking.special_requests %}
+                        <div class="booking-requests">
+                            <strong>Особые пожелания:</strong>
+                            <p>{{ booking.special_requests }}</p>
+                        </div>
+                        {% endif %}
+
+                        <footer class="booking-item-footer">
+                            <small>Забронировано: {{ booking.created_at|date:"d.m.Y H:i" }}</small>
+                            {% if booking.can_cancel %}
+                                <button class="btn btn-danger btn-sm"
+                                        type="button"
+                                        onclick="cancelBooking({{ booking.id }})">
+                                    Отменить бронирование
+                                </button>
+                            {% endif %}
+                        </footer>
+
+                    </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>У вас пока нет бронирований.</p>
+                    <a href="{% url 'hotels_app:city_list' %}" class="btn btn-primary">
+                        Найти отель
+                    </a>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- TAB: REVIEWS -->
+        <section id="reviews-tab"
+                 class="tab-content"
+                 role="tabpanel"
+                 aria-labelledby="reviews-tab-btn">
+            <h2>Мои отзывы</h2>
+
+            {% if reviews %}
+                <div class="reviews-list">
+                    {% for review in reviews %}
+                    <article class="review-item">
+                        <header class="review-header">
+                            <div>
+                                <h3>{{ review.hotel.name }}</h3>
+                                <p class="review-date">
+                                    {{ review.created_at|date:"d.m.Y" }}
+                                </p>
+                            </div>
+                            <div class="review-rating">
+                                {% for i in "12345"|make_list %}
+                                    {% if forloop.counter <= review.rating %}⭐{% endif %}
+                                {% endfor %}
+                            </div>
+                        </header>
+                        <h4 class="review-title">{{ review.title }}</h4>
+                        <p class="review-comment">{{ review.comment }}</p>
+                    </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>Вы еще не оставили ни одного отзыва.</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- TAB: FAVORITES -->
+        <section id="favorites-tab"
+                 class="tab-content"
+                 role="tabpanel"
+                 aria-labelledby="favorites-tab-btn">
+            <h2>Избранное</h2>
+
+            {% if favorites %}
+                <div class="grid grid-3">
+                    {% for favorite in favorites %}
+                    <article class="hotel-card">
+                        <div class="hotel-card-image">
+                            <img src="{{ favorite.hotel.image.url }}"
+                                 alt="Отель {{ favorite.hotel.name }}"
+                                 loading="lazy">
+                            <div class="hotel-stars">
+                                {% for i in "12345"|make_list %}
+                                    {% if forloop.counter <= favorite.hotel.stars %}⭐{% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="hotel-card-body">
+                            <h3 class="hotel-card-title">{{ favorite.hotel.name }}</h3>
+                            <p class="hotel-card-location">
+                                📍 {{ favorite.hotel.city.name }}
+                            </p>
+                            <div class="hotel-card-footer">
+                                <span class="hotel-rating">
+                                    {{ favorite.hotel.average_rating }}★
+                                </span>
+                                <a href="{% url 'hotels_app:hotel_detail' favorite.hotel.id %}"
+                                   class="btn btn-sm">
+                                    Подробнее
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>У вас нет избранных отелей.</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- TAB: SETTINGS -->
+        <section id="settings-tab"
+                 class="tab-content"
+                 role="tabpanel"
+                 aria-labelledby="settings-tab-btn">
+            <h2>Настройки профиля</h2>
+
+            <form method="post"
+                  enctype="multipart/form-data"
+                  class="profile-form">
+                {% csrf_token %}
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.first_name.id_for_label }}">
+                            {{ form.first_name.label }}
+                        </label>
+                        {{ form.first_name }}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.last_name.id_for_label }}">
+                            {{ form.last_name.label }}
+                        </label>
+                        {{ form.last_name }}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.email.id_for_label }}">
+                        {{ form.email.label }}
+                    </label>
+                    {{ form.email }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.phone.id_for_label }}">
+                        {{ form.phone.label }}
+                    </label>
+                    {{ form.phone }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.birth_date.id_for_label }}">
+                        {{ form.birth_date.label }}
+                    </label>
+                    {{ form.birth_date }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.bio.id_for_label }}">
+                        {{ form.bio.label }}
+                    </label>
+                    {{ form.bio }}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.avatar.id_for_label }}">
+                        {{ form.avatar.label }}
+                    </label>
+                    {{ form.avatar }}
+
+                    {% if user.avatar %}
+                        <img src="{{ user.avatar.url }}"
+                             alt="Текущий аватар"
+                             class="avatar-preview">
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Сохранить изменения
+                </button>
+            </form>
+        </section>
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function cancelBooking(bookingId) {
+    if (!confirm('Вы уверены, что хотите отменить это бронирование?')) {
+        return;
+    }
+
+    const urlTemplate = "{% url 'hotels_app:cancel_booking' 0 %}";
+    const url = urlTemplate.replace("0", bookingId);
+
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (!data) return;
+
+        if (data.success) {
+            const bookingElement = document.getElementById(`booking-${bookingId}`);
+            if (!bookingElement) return;
+
+            bookingElement.classList.add('booking-cancelled');
+
+            const statusElement = bookingElement.querySelector('.booking-status');
+            if (statusElement) {
+                statusElement.textContent = 'Отменено';
+                statusElement.className = 'booking-status status-cancelled';
+            }
+
+            const cancelBtn = bookingElement.querySelector('.btn-danger');
+            if (cancelBtn) cancelBtn.remove();
+
+            showNotification(data.message || 'Бронирование отменено', 'success');
+        } else {
+            showNotification(data.message || 'Не удалось отменить бронирование', 'error');
+        }
+    })
+    .catch(() => {
+        showNotification('Произошла ошибка при отмене бронирования', 'error');
+    });
+}
+
+function showTab(name) {
+    document.querySelectorAll('.tab-content').forEach((el) => {
+        el.classList.remove('active');
+    });
+
+    document.getElementById(name + '-tab').classList.add('active');
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.classList.remove('active');
+    });
+
+    event.target.classList.add('active');
+}
+</script>
+{% endblock %}
+

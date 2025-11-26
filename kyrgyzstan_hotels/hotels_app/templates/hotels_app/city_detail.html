@@ -1,0 +1,115 @@
+{% extends 'hotels_app/base.html' %}
+{% load static %}
+
+{% block title %}Отели в городе {{ city.name }} — Kyrgyzstan Hotels{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="city-hero"
+         style="background-image: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('{{ city.image.url }}');"
+         aria-label="Информация о городе">
+    <div class="container">
+        <h1 class="city-hero-title">{{ city.name }}</h1>
+
+        {% if city.description %}
+            <p class="city-hero-subtitle">{{ city.description }}</p>
+        {% endif %}
+    </div>
+</section>
+
+<!-- FILTERS -->
+<section class="section">
+    <div class="container">
+
+        <div class="filters-bar">
+            <form method="get" class="filters-form" aria-label="Фильтры отелей">
+
+                <div class="filters-group">
+
+                    <!-- Категория -->
+                    <label class="filter-block">
+                        <span class="filter-label">Категория</span>
+                        <select name="stars" class="filter-select" onchange="this.form.submit()">
+                            <option value="">Все категории</option>
+                            <option value="5" {% if request.GET.stars == '5' %}selected{% endif %}>5 звёзд</option>
+                            <option value="4" {% if request.GET.stars == '4' %}selected{% endif %}>4 звезды</option>
+                            <option value="3" {% if request.GET.stars == '3' %}selected{% endif %}>3 звезды</option>
+                        </select>
+                    </label>
+
+                    <!-- Сортировка -->
+                    <label class="filter-block">
+                        <span class="filter-label">Сортировка</span>
+                        <select name="sort" class="filter-select" onchange="this.form.submit()">
+                            <option value="stars"
+                                {% if request.GET.sort == 'stars' or not request.GET.sort %}selected{% endif %}>
+                                По рейтингу
+                            </option>
+                            <option value="name" {% if request.GET.sort == 'name' %}selected{% endif %}>
+                                По названию
+                            </option>
+                        </select>
+                    </label>
+
+                </div>
+            </form>
+        </div>
+
+        <!-- HOTELS LIST -->
+        <div class="hotels-grid">
+            {% for hotel in hotels %}
+            <article class="hotel-card-horizontal">
+
+                <div class="hotel-card-image-horizontal">
+                    <img src="{{ hotel.image.url }}"
+                         alt="Фото отеля {{ hotel.name }}"
+                         loading="lazy">
+
+                    <div class="hotel-stars-badge" aria-label="Рейтинг отеля">
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= hotel.stars %}
+                                ⭐
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="hotel-card-content-horizontal">
+                    <h3 class="hotel-name">{{ hotel.name }}</h3>
+
+                    <p class="hotel-address">
+                        📍 {{ hotel.address }}
+                    </p>
+
+                    <div class="hotel-amenities">
+                        {% for amenity in hotel.get_amenities_list|slice:":4" %}
+                            <span class="amenity-badge">{{ amenity }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="hotel-card-footer-horizontal">
+                        <div class="hotel-rating-large">
+                            <span class="rating-score">{{ hotel.average_rating }}</span>
+                            <span class="rating-text">({{ hotel.reviews_count }} отзывов)</span>
+                        </div>
+
+                        <a href="{% url 'hotels_app:hotel_detail' hotel.id %}"
+                           class="btn btn-primary">
+                            Подробнее
+                        </a>
+                    </div>
+                </div>
+
+            </article>
+            {% empty %}
+            <div class="empty-state">
+                <p>Отели не найдены.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

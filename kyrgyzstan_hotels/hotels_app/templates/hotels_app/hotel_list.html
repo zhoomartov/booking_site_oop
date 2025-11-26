@@ -1,0 +1,125 @@
+{% extends 'hotels_app/base.html' %}
+{% load static humanize %}
+
+{% block title %}
+Все отели Кыргызстана — Kyrgyzstan Hotels
+{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">Все отели Кыргызстана</h1>
+        <p class="page-subtitle">Выберите подходящий отель или используйте фильтры.</p>
+    </div>
+</section>
+
+<!-- MAIN CONTENT -->
+<section class="section">
+    <div class="container">
+
+        <!-- SEARCH BAR -->
+        <div class="search-box">
+            <form method="get" class="search-form" aria-label="Поиск отелей">
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="Поиск по отелям или городам..."
+                    class="search-input"
+                    aria-label="Введите поисковый запрос"
+                >
+                <button type="submit" class="btn btn-primary">Поиск</button>
+            </form>
+        </div>
+
+        <!-- FILTERS -->
+        <div class="filters-bar">
+            <div class="filters-group">
+
+                <a href="?sort=-stars"
+                   class="filter-btn {% if current_sort == '-stars' %}filter-active{% endif %}">
+                    ⭐ Лучшие
+                </a>
+
+                <a href="?sort=price_from"
+                   class="filter-btn {% if current_sort == 'price_from' %}filter-active{% endif %}">
+                    💸 Дешевле
+                </a>
+
+                <a href="?sort=name"
+                   class="filter-btn {% if current_sort == 'name' %}filter-active{% endif %}">
+                    🔤 По алфавиту
+                </a>
+
+                {% if current_sort or search_query %}
+                <a href="{% url 'hotels_app:hotel_list' %}" class="filter-btn filter-reset">
+                    ❌ Сбросить
+                </a>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- HOTELS GRID -->
+        <div class="grid grid-3 hotel-list-grid">
+
+            {% for hotel in hotels %}
+
+            <article class="hotel-card" aria-label="Отель {{ hotel.name }}">
+
+                <!-- IMAGE -->
+                <div class="hotel-card-image">
+                    {% if hotel.image %}
+                        <img src="{{ hotel.image.url }}"
+                             alt="Отель {{ hotel.name }} в городе {{ hotel.city.name }}"
+                             loading="lazy">
+                    {% else %}
+                        <img src="{% static 'hotels_app/img/no_image.png' %}"
+                             alt="Изображение отсутствует"
+                             loading="lazy">
+                    {% endif %}
+
+                    <div class="hotel-stars">
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= hotel.stars %}⭐{% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- BODY -->
+                <div class="hotel-card-body">
+
+                    <h3 class="hotel-card-title">{{ hotel.name }}</h3>
+
+                    <p class="hotel-card-location">
+                        📍 {{ hotel.city.name }}
+                    </p>
+
+                    <p class="hotel-price">
+                        от <strong>{{ hotel.price_from|intcomma }}</strong> сом
+                    </p>
+
+                    <div class="hotel-card-footer">
+                        <a href="{% url 'hotels_app:hotel_detail' hotel.id %}"
+                           class="btn btn-sm btn-primary">
+                           Подробнее
+                        </a>
+                    </div>
+                </div>
+
+            </article>
+
+            {% empty %}
+            <div class="empty-state">
+                <p>Отели не найдены.</p>
+            </div>
+            {% endfor %}
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

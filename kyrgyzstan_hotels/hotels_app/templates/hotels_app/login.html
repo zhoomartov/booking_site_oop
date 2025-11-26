@@ -1,0 +1,74 @@
+{% extends 'hotels_app/base.html' %}
+{% load static %}
+
+{% block title %}Вход — Kyrgyzstan Hotels{% endblock %}
+
+{% block content %}
+
+<section class="section auth-section">
+    <div class="container">
+
+        <div class="auth-container">
+
+            <div class="auth-card" aria-label="Форма входа">
+
+                <h1 class="auth-title">Вход в систему</h1>
+                <p class="auth-subtitle">Войдите, чтобы забронировать номер.</p>
+
+                <form method="post" class="auth-form">
+                    {% csrf_token %}
+
+                    <!-- USERNAME -->
+                    <div class="form-group">
+                        <label for="{{ form.username.id_for_label }}">
+                            {{ form.username.label }}
+                        </label>
+
+                        {{ form.username }}
+
+                        {% if form.username.errors %}
+                            <div class="error-message">{{ form.username.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- PASSWORD -->
+                    <div class="form-group">
+                        <label for="{{ form.password.id_for_label }}">
+                            {{ form.password.label }}
+                        </label>
+
+                        {{ form.password }}
+
+                        {% if form.password.errors %}
+                            <div class="error-message">{{ form.password.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- FORM ERRORS -->
+                    {% if form.non_field_errors %}
+                        <div class="error-message">{{ form.non_field_errors.0 }}</div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-primary btn-large auth-submit-btn">
+                        Войти
+                    </button>
+
+                </form>
+
+                <div class="auth-footer">
+                    <p>
+                        Нет аккаунта?
+                        <a href="{% url 'hotels_app:register' %}" class="auth-link">
+                            Зарегистрироваться
+                        </a>
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

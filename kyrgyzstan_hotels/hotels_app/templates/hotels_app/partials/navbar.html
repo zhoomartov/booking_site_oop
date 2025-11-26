@@ -1,0 +1,76 @@
+{% load static %}
+<header class="site-header" role="banner">
+    <nav class="navbar" aria-label="Главная навигация">
+        <div class="container nav-container">
+
+            <a href="{% url 'hotels_app:home' %}" class="nav-logo">
+                <span class="logo-text">Kyrgyzstan Hotels</span>
+            </a>
+
+            {% with request.resolver_match.url_name as current %}
+            <ul class="nav-menu" id="nav-menu">
+
+                <li>
+                    <a href="{% url 'hotels_app:home' %}"
+                       class="nav-link {% if current == 'home' %}nav-link-active{% endif %}">
+                        Главная
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{% url 'hotels_app:city_list' %}"
+                       class="nav-link {% if current in 'city_list city_detail' %}nav-link-active{% endif %}">
+                        Города
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{% url 'hotels_app:hotel_list' %}"
+                       class="nav-link {% if current == 'hotel_list' %}nav-link-active{% endif %}">
+                        Отели
+                    </a>
+                </li>
+
+                {% if user.is_authenticated %}
+                    <li>
+                        <a href="{% url 'hotels_app:profile' %}"
+                           class="nav-link {% if current == 'profile' %}nav-link-active{% endif %}">
+                            Профиль
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'hotels_app:logout' %}" class="nav-link nav-link-ghost">
+                            Выход
+                        </a>
+                    </li>
+                {% else %}
+                    <li>
+                        <a href="{% url 'hotels_app:login' %}"
+                           class="nav-link {% if current == 'login' %}nav-link-active{% endif %}">
+                            Вход
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'hotels_app:register' %}"
+                           class="nav-link nav-link-primary {% if current == 'register' %}nav-link-active{% endif %}">
+                            Регистрация
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+            {% endwith %}
+
+            <button class="nav-toggle"
+                    type="button"
+                    aria-label="Открыть меню"
+                    aria-expanded="false"
+                    aria-controls="nav-menu"
+                    onclick="toggleMobileMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+        </div>
+    </nav>
+</header>

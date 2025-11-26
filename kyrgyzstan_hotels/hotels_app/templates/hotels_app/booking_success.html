@@ -1,0 +1,122 @@
+{% extends 'hotels_app/base.html' %}
+{% load static humanize %}
+
+{% block title %}Бронирование успешно — Kyrgyzstan Hotels{% endblock %}
+
+{% block content %}
+<section class="section booking-success-section">
+    <div class="container">
+
+        <div class="success-container">
+
+            <!-- Confetti canvas -->
+            <canvas id="confetti-canvas"></canvas>
+
+            <!-- Card -->
+            <div class="success-card">
+
+                <div class="success-icon">✓</div>
+
+                <h1 class="success-title">Бронирование успешно!</h1>
+                <p class="success-subtitle">Ваше бронирование подтверждено.</p>
+
+                <!-- Booking Details -->
+                <div class="booking-details-card">
+
+                    <h3 class="details-title">
+                        Детали бронирования №{{ booking.id }}
+                    </h3>
+
+                    <div class="detail-row">
+                        <strong>Отель:</strong>
+                        <span>{{ booking.room.hotel.name }}</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <strong>Номер:</strong>
+                        <span>
+                            {{ booking.room.get_room_type_display }} —
+                            № {{ booking.room.room_number }}
+                        </span>
+                    </div>
+
+                    <div class="detail-row">
+                        <strong>Заезд:</strong>
+                        <span>
+                            {{ booking.check_in|date:"d.m.Y" }}
+                            ({{ booking.room.hotel.check_in_time }})
+                        </span>
+                    </div>
+
+                    <div class="detail-row">
+                        <strong>Выезд:</strong>
+                        <span>
+                            {{ booking.check_out|date:"d.m.Y" }}
+                            ({{ booking.room.hotel.check_out_time }})
+                        </span>
+                    </div>
+
+                    <div class="detail-row">
+                        <strong>Количество ночей:</strong>
+                        <span>{{ booking.nights_count }}</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <strong>Гостей:</strong>
+                        <span>{{ booking.guests_count }}</span>
+                    </div>
+
+                    <hr>
+
+                    <div class="detail-row total-row">
+                        <strong>Общая стоимость:</strong>
+                        <strong>{{ booking.total_price|intcomma }} сом</strong>
+                    </div>
+
+                </div>
+
+                <!-- Actions -->
+                <div class="success-actions">
+                    <a href="{% url 'hotels_app:profile' %}" class="btn btn-primary">
+                        Перейти в профиль
+                    </a>
+
+                    <a href="{% url 'hotels_app:home' %}" class="btn btn-outline">
+                        На главную
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Confetti Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.2/confetti.browser.min.js"></script>
+
+<script>
+/* Конфетти при успешном бронировании */
+function launchConfetti() {
+    const duration = 2000;
+    const end = Date.now() + duration;
+
+    (function frame() {
+        confetti({
+            particleCount: 5,
+            spread: 70,
+            ticks: 60,
+            origin: { y: 0.6 }
+        });
+
+        if (Date.now() < end) {
+            requestAnimationFrame(frame);
+        }
+    })();
+}
+
+window.addEventListener('load', launchConfetti);
+</script>
+{% endblock %}

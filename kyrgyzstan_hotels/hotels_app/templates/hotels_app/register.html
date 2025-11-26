@@ -1,0 +1,123 @@
+{% extends 'hotels_app/base.html' %}
+{% load static %}
+
+{% block title %}Регистрация — Kyrgyzstan Hotels{% endblock %}
+
+{% block content %}
+<section class="section auth-section">
+    <div class="container">
+
+        <div class="auth-container">
+
+            <div class="auth-card" aria-label="Форма регистрации">
+
+                <h1 class="auth-title">Регистрация</h1>
+                <p class="auth-subtitle">Создайте аккаунт для бронирования.</p>
+
+                <form method="post" class="auth-form" novalidate>
+                    {% csrf_token %}
+
+                    <!-- FIRST & LAST NAME -->
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label for="{{ form.first_name.id_for_label }}">
+                                {{ form.first_name.label }}
+                            </label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}
+                                <div class="error-message">{{ form.first_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.last_name.id_for_label }}">
+                                {{ form.last_name.label }}
+                            </label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}
+                                <div class="error-message">{{ form.last_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                    <!-- USERNAME -->
+                    <div class="form-group">
+                        <label for="{{ form.username.id_for_label }}">
+                            {{ form.username.label }}
+                        </label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <div class="error-message">{{ form.username.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- EMAIL -->
+                    <div class="form-group">
+                        <label for="{{ form.email.id_for_label }}">
+                            {{ form.email.label }}
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <div class="error-message">{{ form.email.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- PHONE -->
+                    <div class="form-group">
+                        <label for="{{ form.phone.id_for_label }}">
+                            {{ form.phone.label }}
+                        </label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}
+                            <div class="error-message">{{ form.phone.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- PASSWORD 1 -->
+                    <div class="form-group">
+                        <label for="{{ form.password1.id_for_label }}">
+                            {{ form.password1.label }}
+                        </label>
+                        {{ form.password1 }}
+                        {% if form.password1.errors %}
+                            <div class="error-message">{{ form.password1.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- PASSWORD 2 -->
+                    <div class="form-group">
+                        <label for="{{ form.password2.id_for_label }}">
+                            {{ form.password2.label }}
+                        </label>
+                        {{ form.password2 }}
+                        {% if form.password2.errors %}
+                            <div class="error-message">{{ form.password2.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- FORM ERRORS -->
+                    {% if form.non_field_errors %}
+                        <div class="error-message">{{ form.non_field_errors.0 }}</div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-primary btn-large">
+                        Зарегистрироваться
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>
+                        Уже есть аккаунт?
+                        <a href="{% url 'hotels_app:login' %}" class="auth-link">Войти</a>
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

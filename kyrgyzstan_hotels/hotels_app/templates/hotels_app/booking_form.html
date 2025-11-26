@@ -1,0 +1,135 @@
+{% extends 'hotels_app/base.html' %}
+{% load static %}
+
+{% block title %}Бронирование номера — {{ hotel.name }}{% endblock %}
+
+{% block content %}
+<section class="section booking-section">
+    <div class="container">
+
+        <div class="booking-container">
+
+            <!-- LEFT: Booking Form -->
+            <div class="booking-main">
+
+                <h1 class="booking-title">Бронирование номера</h1>
+
+                <!-- Room Summary -->
+                <div class="room-summary-card">
+                    <img src="{{ room.image.url }}" alt="{{ room.get_room_type_display }}" class="room-summary-image">
+
+                    <div class="room-summary-info">
+                        <h3 class="room-summary-hotel">{{ hotel.name }}</h3>
+                        <p class="room-summary-type">{{ room.get_room_type_display }} — № {{ room.room_number }}</p>
+                        <p class="room-capacity">👥 До {{ room.capacity }} гостей</p>
+                    </div>
+                </div>
+
+                <!-- Booking Form -->
+                <form method="post"
+                      class="booking-form"
+                      id="booking-form"
+                      autocomplete="off">
+                    {% csrf_token %}
+
+                    <!-- Check-in -->
+                    <div class="form-group">
+                        <label for="{{ form.check_in.id_for_label }}">{{ form.check_in.label }}</label>
+                        {{ form.check_in }}
+                        {% if form.check_in.errors %}
+                            <div class="error-message">{{ form.check_in.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Check-out -->
+                    <div class="form-group">
+                        <label for="{{ form.check_out.id_for_label }}">{{ form.check_out.label }}</label>
+                        {{ form.check_out }}
+                        {% if form.check_out.errors %}
+                            <div class="error-message">{{ form.check_out.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Guests Count -->
+                    <div class="form-group">
+                        <label for="{{ form.guests_count.id_for_label }}">{{ form.guests_count.label }}</label>
+                        {{ form.guests_count }}
+                        {% if form.guests_count.errors %}
+                            <div class="error-message">{{ form.guests_count.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Special Requests -->
+                    <div class="form-group">
+                        <label for="{{ form.special_requests.id_for_label }}">{{ form.special_requests.label }}</label>
+                        {{ form.special_requests }}
+                        {% if form.special_requests.errors %}
+                            <div class="error-message">{{ form.special_requests.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Global Form Errors -->
+                    {% if form.non_field_errors %}
+                        <div class="error-message">{{ form.non_field_errors.0 }}</div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-primary btn-large booking-confirm-btn">
+                        Подтвердить бронирование
+                    </button>
+                </form>
+            </div>
+
+            <!-- RIGHT: Price Summary -->
+            <aside class="booking-sidebar">
+                <div class="price-card sticky-card">
+
+                    <h3 class="price-title">Детали бронирования</h3>
+
+                    <div class="price-details">
+
+                        <div class="price-row">
+                            <span>Цена за ночь:</span>
+                            <span id="price-per-night">{{ room.price_per_night|floatformat:0 }} сом</span>
+                        </div>
+
+                        <div class="price-row">
+                            <span>Количество ночей:</span>
+                            <span id="nights-count">0</span>
+                        </div>
+
+                        <hr>
+
+                        <div class="price-row price-total">
+                            <strong>Итого:</strong>
+                            <strong id="total-price">0 сом</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="booking-info">
+                        <p><small>✓ Бесплатная отмена до даты заезда</small></p>
+                        <p><small>✓ Мгновенное подтверждение</small></p>
+                        <p><small>✓ Безопасная оплата</small></p>
+                    </div>
+
+                </div>
+            </aside>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const price = {{ room.price_per_night|floatformat:0 }};
+    if (typeof initBookingPriceCalculator === 'function') {
+        initBookingPriceCalculator(price);
+    } else {
+        console.warn("initBookingPriceCalculator() не найден — JS будет добавлен позже.");
+    }
+});
+</script>
+{% endblock %}
