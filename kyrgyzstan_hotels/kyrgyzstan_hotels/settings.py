@@ -86,7 +86,7 @@ DATABASES = {
         'NAME': 'hotel_db',
         'USER': 'postgres',
         'PASSWORD': 'admin',
-        'HOST': 'db',
+        'HOST': 'localhost',
         'PORT': '5432',
     }
 }

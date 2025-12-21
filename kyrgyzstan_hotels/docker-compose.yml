@@ -1,9 +1,10 @@
 version: '3'
 
 services:
+
   web:
     build: .
-    command: uvicorn booking.main:booking --host 0.0.0.0 --port 8000
+    command: uvicorn booking.main:booking --host 0.0.0.0 --port 8080
     volumes:
       - .:/app
       - static_volume:/app/static
@@ -19,7 +20,7 @@ services:
     environment:
       POSTGRES_DB: hotel_db
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: admin
+      POSTGRES_PASSWORD: postgres
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
