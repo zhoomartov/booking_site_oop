@@ -1,11 +1,9 @@
 version: '3'
 
 services:
-
   web:
     build: .
-    command: >
-      bash -c "./manage.py collectstatic --noinput && ./manage.py makemigrations && ./manage.py migrate && gunicorn -b 0.0.0.0:8000 kyrgyzstan_hotels.wsgi:application"
+    command: uvicorn booking.main:booking --host 0.0.0.0 --port 8000
     volumes:
       - .:/app
       - static_volume:/app/static
@@ -16,12 +14,12 @@ services:
       - db
 
   db:
-    image: postgres:latest
+    image: postgres:17
     restart: always
     environment:
-      POSTGRES_DB: postgres
+      POSTGRES_DB: hotel_db
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: admin
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
@@ -38,4 +36,3 @@ services:
 volumes:
   postgres_data:
   static_volume:
-  media_volume:

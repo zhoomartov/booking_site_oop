@@ -6,7 +6,6 @@ from datetime import date
 
 
 class RegisterForm(UserCreationForm):
-    """Форма регистрации"""
     email = forms.EmailField(required=True, label='Email')
     phone = forms.CharField(required=False, label='Телефон')
 
@@ -26,14 +25,11 @@ class RegisterForm(UserCreationForm):
 
 
 class LoginForm(AuthenticationForm):
-    """Форма входа"""
     username = forms.CharField(label='Имя пользователя', widget=forms.TextInput(attrs={'class': 'form-input'}))
     password = forms.CharField(label='Пароль', widget=forms.PasswordInput(attrs={'class': 'form-input'}))
 
 
 class ProfileEditForm(forms.ModelForm):
-    """Форма редактирования профиля"""
-
     class Meta:
         model = UserProfile
         fields = ['first_name', 'last_name', 'email', 'phone', 'birth_date', 'bio', 'avatar']
@@ -59,8 +55,6 @@ class ProfileEditForm(forms.ModelForm):
 
 
 class BookingForm(forms.ModelForm):
-    """Форма бронирования"""
-
     class Meta:
         model = Booking
         fields = ['check_in', 'check_out', 'guests_count', 'special_requests']
@@ -105,8 +99,6 @@ class BookingForm(forms.ModelForm):
 
 
 class ReviewForm(forms.ModelForm):
-    """Форма отзыва"""
-
     class Meta:
         model = Review
         fields = ['rating', 'title', 'comment']

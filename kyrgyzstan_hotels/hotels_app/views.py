@@ -16,11 +16,6 @@ from .models import Booking, City, Favorite, Hotel, Review, Room
 
 
 def home(request: HttpRequest) -> HttpResponse:
-    """
-    Главная страница:
-    - популярные города (первые 6)
-    - топ-отели (по звёздам, первые 8)
-    """
     featured_cities = City.objects.all()[:6]
     top_hotels = (
         Hotel.objects.select_related("city")
@@ -36,9 +31,6 @@ def home(request: HttpRequest) -> HttpResponse:
 
 
 def city_list(request: HttpRequest) -> HttpResponse:
-    """
-    Список городов + поиск по названию и описанию.
-    """
     search_query = request.GET.get("search", "").strip()
     cities = City.objects.all()
 
@@ -56,21 +48,11 @@ def city_list(request: HttpRequest) -> HttpResponse:
 
 
 def city_detail(request: HttpRequest, city_id: int) -> HttpResponse:
-    """
-    Детальная страница города + список отелей с фильтрами:
-    - по звёздам
-    - сортировка (по звёздам / по названию)
-    """
     city = get_object_or_404(City, id=city_id)
-
     hotels = city.hotels.select_related("city").all()
-
-    # Фильтр по звёздам
     stars = request.GET.get("stars")
     if stars and stars.isdigit():
         hotels = hotels.filter(stars=int(stars))
-
-    # Сортировка
     sort_by = request.GET.get("sort", "stars")
     if sort_by == "stars":
         hotels = hotels.order_by("-stars", "name")
@@ -85,12 +67,7 @@ def city_detail(request: HttpRequest, city_id: int) -> HttpResponse:
 
 
 def hotel_list(request: HttpRequest) -> HttpResponse:
-    """
-    Страница со всеми отелями по Кыргызстану:
-    - поиск по названию, городу, описанию
-    - фильтр по звёздам
-    - сортировка: лучшие / дешевле / по алфавиту
-    """
+
     hotels = (
         Hotel.objects.select_related("city")
         .annotate(price_from=Min("rooms__price_per_night"))
@@ -98,7 +75,6 @@ def hotel_list(request: HttpRequest) -> HttpResponse:
     )
     cities = City.objects.all()
 
-    # Поиск
     search = request.GET.get("q", "").strip()
     if search:
         hotels = hotels.filter(
@@ -107,12 +83,10 @@ def hotel_list(request: HttpRequest) -> HttpResponse:
             | Q(description__icontains=search)
         )
 
-    # Фильтр по звёздам
     stars = request.GET.get("stars")
     if stars and stars.isdigit():
         hotels = hotels.filter(stars=int(stars))
 
-    # Сортировка
     sort = request.GET.get("sort", "-stars")
     allowed_sorts = ["name", "-name", "price_from", "-price_from", "stars", "-stars"]
     if sort in allowed_sorts:
@@ -132,13 +106,6 @@ def hotel_list(request: HttpRequest) -> HttpResponse:
 
 
 def hotel_detail(request: HttpRequest, hotel_id: int) -> HttpResponse:
-    """
-    Детали отеля:
-    - информация об отеле
-    - список доступных номеров
-    - последние отзывы
-    - статус избранного
-    """
     hotel = get_object_or_404(
         Hotel.objects.select_related("city"), id=hotel_id
     )
@@ -162,10 +129,6 @@ def hotel_detail(request: HttpRequest, hotel_id: int) -> HttpResponse:
 
 @login_required
 def booking_form(request: HttpRequest, room_id: int) -> HttpResponse:
-    """
-    Форма бронирования конкретного номера.
-    Считаем стоимость и помечаем номер как занятый.
-    """
     room = get_object_or_404(Room.objects.select_related("hotel"), id=room_id)
 
     if not room.is_available:
@@ -181,13 +144,11 @@ def booking_form(request: HttpRequest, room_id: int) -> HttpResponse:
             booking.user = request.user
             booking.room = room
 
-            # Расчёт стоимости
             nights = (booking.check_out - booking.check_in).days
             booking.total_price = room.price_per_night * nights
 
             booking.save()
 
-            # Помечаем номер как недоступный
             room.is_available = False
             room.save(update_fields=["is_available"])
 
@@ -207,9 +168,6 @@ def booking_form(request: HttpRequest, room_id: int) -> HttpResponse:
 
 @login_required
 def booking_success(request: HttpRequest, booking_id: int) -> HttpResponse:
-    """
-    Страница успешного бронирования.
-    """
     booking = get_object_or_404(
         Booking.objects.select_related("room", "room__hotel"),
         id=booking_id,
@@ -224,9 +182,6 @@ def booking_success(request: HttpRequest, booking_id: int) -> HttpResponse:
 
 @login_required
 def cancel_booking(request: HttpRequest, booking_id: int) -> JsonResponse:
-    """
-    Отмена бронирования (AJAX).
-    """
     if request.method != "POST":
         return JsonResponse(
             {"success": False, "message": "Неверный запрос"}, status=400
@@ -248,7 +203,6 @@ def cancel_booking(request: HttpRequest, booking_id: int) -> JsonResponse:
     booking.status = "cancelled"
     booking.save(update_fields=["status"])
 
-    # Освобождаем номер
     room = booking.room
     room.is_available = True
     room.save(update_fields=["is_available"])
@@ -260,28 +214,21 @@ def cancel_booking(request: HttpRequest, booking_id: int) -> JsonResponse:
 
 @login_required
 def review_form(request: HttpRequest, hotel_id: int) -> HttpResponse:
-    """
-    Форма отзыва:
-    - можно оставить отзыв только если есть завершённая бронь в этом отеле
-    - только один отзыв на отель от пользователя
-    """
     hotel = get_object_or_404(Hotel, id=hotel_id)
 
-    # Проверяем, есть ли завершённые брони в этом отеле
     has_booking = Booking.objects.filter(
         user=request.user,
         room__hotel=hotel,
         status="completed",
     ).exists()
 
-    if not has_booking:
-        messages.warning(
-            request,
-            "Вы можете оставить отзыв только после проживания в отеле.",
-        )
-        return redirect("hotels_app:hotel_detail", hotel_id=hotel.id)
+    # if not has_booking:
+    #     messages.warning(
+    #         request,
+    #         "Вы можете оставить отзыв только после проживания в отеле.",
+    #     )
+    #     return redirect("hotels_app:hotel_detail", hotel_id=hotel.id)
 
-    # Проверяем, не оставлял ли уже отзыв
     if Review.objects.filter(user=request.user, hotel=hotel).exists():
         messages.info(
             request, "Вы уже оставили отзыв для этого отеля."
@@ -301,6 +248,7 @@ def review_form(request: HttpRequest, hotel_id: int) -> HttpResponse:
     else:
         form = ReviewForm()
 
+
     context = {
         "form": form,
         "hotel": hotel,
@@ -309,10 +257,6 @@ def review_form(request: HttpRequest, hotel_id: int) -> HttpResponse:
 
 
 def register_view(request: HttpRequest) -> HttpResponse:
-    """
-    Регистрация пользователя.
-    Если пользователь уже авторизован — кидаем на главную.
-    """
     if request.user.is_authenticated:
         return redirect("hotels_app:home")
 
@@ -331,10 +275,6 @@ def register_view(request: HttpRequest) -> HttpResponse:
 
 
 def login_view(request: HttpRequest) -> HttpResponse:
-    """
-    Вход пользователя.
-    Поддержка параметра ?next=/some/url/
-    """
     if request.user.is_authenticated:
         return redirect("hotels_app:home")
 
@@ -354,9 +294,6 @@ def login_view(request: HttpRequest) -> HttpResponse:
 
 
 def logout_view(request: HttpRequest) -> HttpResponse:
-    """
-    Выход пользователя.
-    """
     logout(request)
     messages.info(request, "Вы вышли из системы.")
     return redirect("hotels_app:home")
@@ -364,25 +301,10 @@ def logout_view(request: HttpRequest) -> HttpResponse:
 
 @login_required
 def profile(request: HttpRequest) -> HttpResponse:
-    """
-    Личный кабинет:
-    - мои бронирования
-    - мои отзывы
-    - избранные отели
-    - редактирование профиля
-    """
     user = request.user
 
-    bookings = (
-        user.bookings.select_related("room", "room__hotel")
-        .all()
-        .order_by("-created_at")
-    )
-    reviews = (
-        user.reviews.select_related("hotel")
-        .all()
-        .order_by("-created_at")
-    )
+    bookings = ( user.bookings.select_related("room", "room__hotel").all().order_by("-created_at"))
+    reviews = (user.reviews.select_related("hotel").all().order_by("-created_at") )
     favorites = user.favorites.select_related("hotel", "hotel__city").all()
 
     if request.method == "POST":
@@ -405,9 +327,6 @@ def profile(request: HttpRequest) -> HttpResponse:
 
 @login_required
 def toggle_favorite(request: HttpRequest, hotel_id: int) -> JsonResponse:
-    """
-    Добавить / удалить отель из избранного (AJAX).
-    """
     if request.method != "POST":
         return JsonResponse({"success": False}, status=400)
 

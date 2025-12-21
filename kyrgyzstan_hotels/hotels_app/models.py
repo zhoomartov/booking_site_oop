@@ -6,7 +6,6 @@ from django.utils import timezone
 
 
 class UserProfile(AbstractUser):
-    """Кастомный пользователь"""
     phone = PhoneNumberField(verbose_name='Телефон', blank=True, null=True)
     avatar = models.ImageField(upload_to='avatars/', verbose_name='Аватар', blank=True, null=True)
     birth_date = models.DateField(verbose_name='Дата рождения', blank=True, null=True)
@@ -21,7 +20,6 @@ class UserProfile(AbstractUser):
 
 
 class Country(models.Model):
-    """Страна"""
     name = models.CharField(max_length=100, verbose_name='Название', unique=True)
     code = models.CharField(max_length=3, verbose_name='Код', unique=True)
     description = models.TextField(verbose_name='Описание', blank=True)
@@ -36,7 +34,6 @@ class Country(models.Model):
 
 
 class City(models.Model):
-    """Город"""
     name = models.CharField(max_length=100, verbose_name='Название')
     country = models.ForeignKey(Country, on_delete=models.CASCADE, related_name='cities', verbose_name='Страна')
     description = models.TextField(verbose_name='Описание')
@@ -57,7 +54,6 @@ class City(models.Model):
 
 
 class Hotel(models.Model):
-    """Отель"""
     STAR_CHOICES = [(i, f'{i} звёзд{"а" if i in [1] else "ы" if i in [2, 3, 4] else ""}') for i in range(1, 6)]
 
     name = models.CharField(max_length=200, verbose_name='Название')
@@ -95,7 +91,6 @@ class Hotel(models.Model):
 
 
 class Room(models.Model):
-    """Номер"""
     ROOM_TYPES = [
         ('single', 'Одноместный'),
         ('double', 'Двухместный'),
@@ -125,7 +120,6 @@ class Room(models.Model):
 
 
 class Booking(models.Model):
-    """Бронирование"""
     STATUS_CHOICES = [
         ('pending', 'Ожидает подтверждения'),
         ('confirmed', 'Подтверждено'),
@@ -156,12 +150,10 @@ class Booking(models.Model):
         return (self.check_out - self.check_in).days
 
     def can_cancel(self):
-        """Можно отменить, если дата заезда в будущем и статус не отменён"""
         return self.check_in > timezone.now().date() and self.status != 'cancelled'
 
 
 class Review(models.Model):
-    """Отзыв"""
     user = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='reviews', verbose_name='Пользователь')
     hotel = models.ForeignKey(Hotel, on_delete=models.CASCADE, related_name='reviews', verbose_name='Отель')
     booking = models.ForeignKey(Booking, on_delete=models.SET_NULL, null=True, blank=True, related_name='review',
@@ -181,7 +173,6 @@ class Review(models.Model):
 
 
 class Favorite(models.Model):
-    """Избранное"""
     user = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='favorites',
                              verbose_name='Пользователь')
     hotel = models.ForeignKey(Hotel, on_delete=models.CASCADE, related_name='favorited_by', verbose_name='Отель')
